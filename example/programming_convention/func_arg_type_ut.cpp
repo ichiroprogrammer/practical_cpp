@@ -23,15 +23,11 @@ namespace ArgumentSample2 {
 
 class A {
 public:
-    int32_t f0() noexcept { return a_++; }
-
+    int32_t f0() noexcept { return a_ *= 2; }
     int32_t f1() noexcept { return a_--; }
-    // @@@ ignore begin
-    A() = default;
 
 private:
     int32_t a_{0};
-    // @@@ ignore end
 };
 
 void f(int32_t a0, int32_t a1) noexcept
@@ -44,7 +40,10 @@ void f(int32_t a0, int32_t a1) noexcept
 void g(A& a) noexcept
 {
     // clang-format off
-    f(a.f0(), a.f1());  // NG f0()、f1()が呼ばれる順番は未定義。
+    f(a.f0(), a.f1());  // NG f0()、f1()が呼ばれる順番は未規定(どちらが先になるかは保証されず、同じ処理系でも変わり得る)。
+                        // A::a_== 0の時に、
+                        // - f0が先に呼ばれれば、この呼び出しは、f(0, 0)となり、
+                        // - f1が先に呼ばれれば、この呼び出しは、f(-2, 0)となる
 
     auto a0 = a.f0();
     auto a1 = a.f1();

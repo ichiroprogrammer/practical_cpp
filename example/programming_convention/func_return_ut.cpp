@@ -187,9 +187,19 @@ TEST(ProgrammingConvention, return_optional)
     auto result1 = f_optional(7, 0);                // OK
     ASSERT_FALSE(result1);                          // エラーの判定  値は取り出すための*result1はエクセプション
 
+    if(!result1.has_value()) { // 上の判定と同じ
+        // こちらを通過するはず
+        ASSERT_THROW(result1.value(), std::bad_optional_access); // 値を持っていない場合にはエクセプション発生
+    }
+    else {
+        ASSERT_TRUE(false); // こちらを通過した場合、エラー
+    }
+
     result1 = f_optional(7, 4);                     // OK
     ASSERT_TRUE(result1);                           // 成功の判定
     ASSERT_EQ(3, *result1);                         // 成功時の値取り出し
+                                                    // result1がfalse時、*result1は未定義動作
+    ASSERT_EQ(3, result1.value());                  // 成功時の値取り出し
     // @@@ sample end
     // clang-format off
 }
